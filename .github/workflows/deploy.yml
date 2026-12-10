@@ -14,7 +14,7 @@ env:
   IMAGE_NAME: ghcr.io/cherrygiddy-ops/cashbook-frontend
 
 jobs:
-  build-and-push:
+  build-and-publish:
     runs-on: ubuntu-latest
 
     steps:
@@ -41,3 +41,16 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Notify central deployment repository
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.CASHBOOK_DEPLOY_TOKEN }}
+          repository: cherrygiddy-ops/CashBook-Deployment
+          event-type: cashbook-image-updated
+          client-payload: |
+            {
+              "service": "frontend",
+              "image": "ghcr.io/cherrygiddy-ops/cashbook-frontend",
+              "tag": "${{ github.sha }}"
+            }
