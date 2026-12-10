@@ -426,9 +426,10 @@ const TransactionPage = () => {
         </div>
       </section>
 
-      {/* Transactions table */}
+      {/* Transactions */}
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        {/* Table heading */}
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-5">
           <div className="flex items-center gap-2">
             <ReceiptText className="h-5 w-5 text-indigo-600" />
             <h2 className="font-semibold text-slate-900">
@@ -440,26 +441,123 @@ const TransactionPage = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        {/* Mobile layout: 425px and below */}
+        <div className="block min-[426px]:hidden">
+          {scopedTransactions.length === 0 ? (
+            <div className="px-5 py-14 text-center">
+              <ReceiptText className="mx-auto h-8 w-8 text-slate-300" />
+              <p className="mt-3 text-sm font-medium text-slate-700">
+                No transactions found
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Try changing your search or filter.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {scopedTransactions.map((transaction) => (
+                <div key={transaction.id} className="space-y-3 p-4">
+                  {/* Date and transaction type */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-500">
+                      {transaction.transactionDate
+                        ? new Date(
+                            transaction.transactionDate,
+                          ).toLocaleDateString("en-KE", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "—"}
+                    </span>
+
+                    <span
+                      className={
+                        transaction.type === "CASH_IN"
+                          ? "inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+                          : "inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700"
+                      }
+                    >
+                      {transaction.type === "CASH_IN" ? (
+                        <ArrowDownLeft className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpRight className="h-3 w-3" />
+                      )}
+                      {transaction.type === "CASH_IN" ? "Cash in" : "Cash out"}
+                    </span>
+                  </div>
+
+                  {/* Remarks */}
+                  <p className="break-words text-sm font-medium text-slate-800">
+                    {transaction.remarks || "No remarks"}
+                  </p>
+
+                  {/* Amount and balance */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500">Amount</p>
+                      <p
+                        className={`mt-0.5 text-base font-bold ${
+                          transaction.type === "CASH_IN"
+                            ? "text-emerald-700"
+                            : "text-rose-700"
+                        }`}
+                      >
+                        {transaction.type === "CASH_IN" ? "+" : "−"}
+                        {formatCurrency(Number(transaction.amount || 0))}
+                      </p>
+                    </div>
+
+                    <div className="min-w-0 text-right">
+                      <p className="text-[11px] text-slate-500">Balance</p>
+                      <p
+                        className={`mt-0.5 truncate text-sm font-semibold ${
+                          transaction.balance >= 0
+                            ? "text-emerald-700"
+                            : "text-rose-700"
+                        }`}
+                      >
+                        {formatCurrency(transaction.balance)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Recorded by */}
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+                    <span className="text-xs text-slate-500">
+                      Recorded by
+                    </span>
+                    <span className="max-w-[65%] truncate rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                      {transaction.createdBy || "Unknown"}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop/tablet layout: 426px and above */}
+        <div className="hidden overflow-x-auto min-[426px]:block">
+          <table className="w-full table-auto text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
-                <th className="whitespace-nowrap px-5 py-3 font-medium text-slate-600">
+                <th className="whitespace-nowrap px-4 py-3 font-medium text-slate-600">
                   Date
                 </th>
-                <th className="whitespace-nowrap px-5 py-3 font-medium text-slate-600">
-                  Transaction No.
-                </th>
-                <th className="whitespace-nowrap px-5 py-3 font-medium text-slate-600">
+                <th className="whitespace-nowrap px-4 py-3 font-medium text-slate-600">
                   Type
                 </th>
-                <th className="px-5 py-3 font-medium text-slate-600">
+                <th className="w-[220px] px-4 py-3 font-medium text-slate-600">
                   Remarks
                 </th>
-                <th className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-600">
+                <th className="whitespace-nowrap px-3 py-3 font-medium text-slate-600">
+                  Recorded By
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-600">
                   Amount
                 </th>
-                <th className="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-600">
+                <th className="whitespace-nowrap px-4 py-3 text-right font-medium text-slate-600">
                   Balance
                 </th>
               </tr>
@@ -484,7 +582,7 @@ const TransactionPage = () => {
                     key={transaction.id}
                     className="transition-colors hover:bg-slate-50/80"
                   >
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-4 text-slate-600">
                       {transaction.transactionDate
                         ? new Date(
                             transaction.transactionDate,
@@ -496,11 +594,7 @@ const TransactionPage = () => {
                         : "—"}
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-800">
-                      {transaction.transactionNumber || "—"}
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4">
+                    <td className="whitespace-nowrap px-4 py-4">
                       <span
                         className={
                           transaction.type === "CASH_IN"
@@ -517,16 +611,25 @@ const TransactionPage = () => {
                       </span>
                     </td>
 
-                    <td className="min-w-48 px-5 py-4 text-slate-600">
+                    <td
+                      className="max-w-[220px] truncate px-4 py-4 text-slate-600"
+                      title={transaction.remarks || ""}
+                    >
                       {transaction.remarks || "—"}
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-800">
+                    <td className="whitespace-nowrap px-3 py-4">
+                      <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                        {transaction.createdBy || "Unknown"}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-4 text-right font-semibold text-slate-800">
                       {formatCurrency(Number(transaction.amount || 0))}
                     </td>
 
                     <td
-                      className={`whitespace-nowrap px-5 py-4 text-right font-semibold ${
+                      className={`whitespace-nowrap px-4 py-4 text-right font-semibold ${
                         transaction.balance >= 0
                           ? "text-emerald-700"
                           : "text-rose-700"

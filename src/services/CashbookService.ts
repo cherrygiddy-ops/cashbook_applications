@@ -1,6 +1,7 @@
 
 import type { CashbookResponseDto } from "@/entities/CashbookResponseDto";
 import { axiosInstance } from "./ApiClient";
+import { CashbookRequestDto } from "@/entities/CashbookRequestDto";
 
 
 const CashbookService = {
@@ -16,7 +17,18 @@ const CashbookService = {
     businessId: number | string,
   ): Promise<CashbookResponseDto[]> => {
     const response = await axiosInstance.get<CashbookResponseDto[]>(
-      `api/businesses/${businessId}/cashbooks`,
+      `api/cashbooks/business/${businessId}`,
+    );
+
+    return response.data;
+  },
+
+  create: async (
+    payload: CashbookRequestDto,
+  ): Promise<CashbookResponseDto> => {
+    const response = await axiosInstance.post<CashbookResponseDto>(
+      "api/cashbooks",
+      payload,
     );
 
     return response.data;
