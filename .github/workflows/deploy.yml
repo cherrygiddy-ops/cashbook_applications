@@ -1,4 +1,4 @@
-﻿name: Build and Publish Cashbook Frontend
+name: Build and Publish Cashbook Frontend
 
 on:
   push:
@@ -36,8 +36,6 @@ jobs:
         with:
           context: .
           push: true
-          build-args: |
-            VITE_API_BASE_URL=
           tags: |
             ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
